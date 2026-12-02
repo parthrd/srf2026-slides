@@ -397,6 +397,7 @@ details.history a { cursor: pointer; }
       <button class="btn" id="refresh">Refresh</button>
       <button class="btn dark hidden" id="sync" title="Saves every latest file into Day / Room sub-folders of a folder you choose. Run it again to fetch only new or changed files.">Save all to a folder…</button>
       <button class="btn primary" id="all">Download all (zip)</button>
+      <button class="btn" id="logout" title="Forget the password in this browser tab">Log out</button>
     </div>
     <div id="list"></div>
   </div>
@@ -536,14 +537,18 @@ $("login").addEventListener("submit", async (e) => {
 });
 
 async function refresh(fromLogin) {
+  const usedPw = PW;
   try {
-    DATA = await api("list", { password: PW });
+    const d = await api("list", { password: usedPw });
+    if (PW !== usedPw) return;          // logged out (or re-logged in) while this was loading
+    DATA = d;
     try { sessionStorage.setItem("srf_pw", PW); } catch (e) {}
     $("login").classList.add("hidden");
     $("signing").classList.add("hidden");
     $("main").classList.remove("hidden");
     render();
   } catch (e) {
+    if (PW !== usedPw) return;
     if (fromLogin) {
       showLogin(e.message);
     } else if (!DATA) {
@@ -844,6 +849,16 @@ $("all").addEventListener("click", () => {
 });
 $("sync").addEventListener("click", () => { if (!busy) syncToFolder(); });
 $("refresh").addEventListener("click", () => refresh());
+$("logout").addEventListener("click", () => {
+  if (busy && !confirm("A download is still running. Log out and stop it?")) return;
+  cancelled = true;
+  try { sessionStorage.removeItem("srf_pw"); } catch (e) {}
+  PW = ""; DATA = null;
+  $("overlay").classList.add("hidden");
+  $("list").innerHTML = "";
+  $("pw").value = "";
+  showLogin("");
+});
 $("ov-cancel").addEventListener("click", () => { cancelled = true; if (!busy) $("overlay").classList.add("hidden"); });
 setInterval(() => { if (PW && !busy && !document.hidden && DATA) refresh(); }, 60000);
 // already signed in in this tab: show "Signing in…" (not the password box) while the list loads
