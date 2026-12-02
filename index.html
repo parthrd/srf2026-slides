@@ -1,0 +1,739 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="light only">
+<title>Upload Your Slides</title>
+<style>
+:root {
+  --bg: #f3f5f3;
+  --surface: #ffffff;
+  --surface-2: #eef1ee;
+  --text: #2b2b2b;
+  --ink: #383838;
+  --muted: #646b66;
+  --border: #d8ddd8;
+  --accent: #5e8f1f;          /* CSRF green, darkened for text/buttons */
+  --accent-bright: #91c848;   /* CSRF logo green */
+  --accent-ink: #ffffff;
+  --accent-soft: #eef6e4;
+  --ok: #3d7a12;
+  --ok-soft: #e7f3da;
+  --warn: #8a5300;
+  --warn-soft: #fcefd9;
+  --err: #b42318;
+  --err-soft: #fde8e6;
+  --new: #6d3fc0;
+  --new-soft: #efe8fb;
+  --link: #0b63b6;
+  --radius: 10px;
+  --shadow: 0 1px 2px rgba(20, 24, 20, .06), 0 4px 16px rgba(20, 24, 20, .05);
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font: 15px/1.5 Arial, Helvetica, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+button, input, select { font-family: Arial, Helvetica, sans-serif; }
+a { color: var(--link); }
+.wrap { max-width: 780px; margin: 0 auto; padding: 24px 16px 64px; }
+.wrap.wide { max-width: 1120px; }
+
+header.top { margin-bottom: 22px; }
+header.top .brand { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-bottom: 14px;
+                    border-bottom: 3px solid var(--accent-bright); margin-bottom: 16px; }
+.logo { height: 44px; width: auto; display: block; max-width: 70vw; }
+header.top .pill { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #fff;
+                   background: var(--ink); padding: 5px 10px; border-radius: 4px; white-space: nowrap; }
+header.top .kicker { font-size: 13px; font-weight: 700; color: var(--muted); }
+header.top h1 { font-size: 27px; line-height: 1.2; margin: 4px 0 2px; color: var(--ink); }
+header.top p { margin: 0; color: var(--muted); }
+
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding: 24px; }
+.card + .card { margin-top: 16px; }
+
+.step { display: flex; gap: 14px; }
+.step + .step { margin-top: 26px; }
+.step .num { flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; font-weight: 700; font-size: 14px; }
+.step .body { flex: 1; min-width: 0; }
+.step h2 { font-size: 16px; margin: 3px 0 10px; }
+
+select, input[type=password], input[type=text] {
+  width: 100%; font-size: 15px; color: var(--text); background: var(--surface);
+  border: 1px solid var(--border); border-radius: 8px; padding: 11px 12px;
+}
+select:focus, input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+.talk-info { margin-top: 12px; background: var(--surface-2); border-left: 3px solid var(--accent-bright); border-radius: 6px; padding: 12px 14px; font-size: 14px; }
+.talk-info .t { font-weight: 700; }
+.talk-info .meta { color: var(--muted); margin-top: 2px; }
+
+.drop {
+  display: block;
+  border: 2px dashed var(--border); border-radius: var(--radius); padding: 28px 16px; text-align: center;
+  cursor: pointer; transition: border-color .15s, background .15s; color: var(--muted);
+}
+.drop:hover, .drop.over { border-color: var(--accent); background: var(--accent-soft); color: var(--text); }
+.drop strong { color: var(--text); }
+.drop .file { color: var(--text); font-weight: 700; word-break: break-all; }
+.drop.disabled { opacity: .5; pointer-events: none; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  font-size: 15px; font-weight: 700; border-radius: 8px; padding: 10px 16px; cursor: pointer;
+  border: 1px solid var(--border); background: var(--surface); color: var(--text); white-space: nowrap;
+}
+.btn:hover { background: var(--surface-2); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.btn.primary:hover { filter: brightness(1.08); }
+.btn.dark { background: var(--ink); border-color: var(--ink); color: #fff; }
+.btn.big { width: 100%; padding: 14px; font-size: 16px; margin-top: 18px; }
+.btn.small { padding: 6px 10px; font-size: 13px; border-radius: 6px; }
+.btn.danger { color: var(--err); border-color: #efc2bd; }
+.btn.danger:hover { background: var(--err-soft); }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+
+.progress { height: 10px; background: var(--surface-2); border-radius: 99px; overflow: hidden; margin-top: 18px; }
+.progress > div { height: 100%; width: 0; background: var(--accent-bright); transition: width .2s; }
+.progress-label { font-size: 13px; color: var(--muted); margin-top: 6px; display: flex; justify-content: space-between; gap: 10px; }
+
+.msg { border-radius: 8px; padding: 12px 14px; margin-top: 16px; font-size: 14px; }
+.msg.ok { background: var(--ok-soft); color: var(--ok); }
+.msg.ok b { color: var(--text); }
+.msg.err { background: var(--err-soft); color: var(--err); }
+.msg.warn { background: var(--warn-soft); color: var(--warn); }
+.hidden { display: none !important; }
+.fine { font-size: 13px; color: var(--muted); margin-top: 18px; }
+
+.hint { font-size: 13px; color: var(--muted); margin: 8px 0 0; }
+.desc-label { display: block; font-weight: 700; font-size: 14px; margin: 14px 0 6px; }
+.req { font-weight: 400; color: var(--muted); }
+.extra-row .who { font-weight: 700; }
+
+/* ----- downloads page ----- */
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 20px; }
+.toolbar .stats { flex: 1; min-width: 220px; }
+.toolbar .stats .big { font-size: 22px; font-weight: 700; }
+.toolbar .stats .sub { color: var(--muted); font-size: 13px; }
+.meter { height: 6px; background: var(--surface-2); border-radius: 99px; overflow: hidden; margin-top: 6px; max-width: 320px; }
+.meter > div { height: 100%; background: var(--accent-bright); }
+
+h2.day { font-size: 17px; margin: 30px 0 12px; padding: 8px 12px; background: var(--ink); color: #fff; border-radius: 6px; }
+.session { padding: 0; overflow: hidden; }
+.session + .session { margin-top: 14px; }
+.session-head { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--border);
+                background: var(--accent-soft); box-shadow: inset 4px 0 0 var(--accent-bright); }
+.session-head .name { flex: 1; min-width: 220px; }
+.session-head .name b { display: block; font-size: 15px; }
+.session-head .name span { font-size: 13px; color: var(--muted); }
+.count { font-size: 13px; font-weight: 700; color: var(--muted); }
+
+.row { display: grid; grid-template-columns: 56px 1fr auto; gap: 4px 14px; align-items: center; padding: 11px 16px; }
+.row + .row { border-top: 1px solid var(--border); }
+.row .time { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--muted); }
+.row .who { font-weight: 700; font-size: 14px; }
+.row .title { font-size: 13px; color: var(--muted); }
+.row .file { font-size: 12px; color: var(--muted); margin-top: 3px; word-break: break-all; }
+.row .actions { display: flex; gap: 8px; align-items: center; justify-content: flex-end; }
+.badge { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 99px; letter-spacing: .02em; }
+.badge.ok { background: var(--ok-soft); color: var(--ok); }
+.badge.missing { background: var(--warn-soft); color: var(--warn); }
+.badge.new { background: var(--new-soft); color: var(--new); }
+details.history { grid-column: 2 / -1; font-size: 12px; color: var(--muted); }
+details.history summary { cursor: pointer; }
+details.history a { cursor: pointer; }
+
+.overlay { position: fixed; inset: auto 16px 16px auto; width: min(400px, calc(100vw - 32px)); z-index: 10; }
+.overlay .card { padding: 16px 18px; }
+.overlay .progress { margin-top: 10px; }
+
+@media (max-width: 640px) {
+  header.top h1 { font-size: 22px; }
+  .logo { height: 36px; }
+  .card { padding: 18px; }
+  .row { grid-template-columns: 1fr; }
+  .row .time { font-size: 13px; }
+  .row .actions { justify-content: flex-start; }
+  details.history { grid-column: 1; }
+}
+</style>
+
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand"><svg class="logo" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 -0.996 461 102" role="img" aria-label="Centre for Sustainable Road Freight">
+<defs>
+</defs>
+<g>
+	<defs>
+		<rect id="SVGID_11_" y="0.469" width="460.563" height="100.535"/>
+	</defs>
+	<clipPath id="SVGID_12_">
+		<use xlink:href="#SVGID_11_"  overflow="visible"/>
+	</clipPath>
+	<path clip-path="url(#SVGID_12_)" fill="#383838" d="M100.535,50.736c0,27.762-22.506,50.268-50.268,50.268S0,78.498,0,50.736
+		S22.505,0.468,50.267,0.468S100.535,22.975,100.535,50.736"/>
+</g>
+<g>
+	<defs>
+		<circle id="SVGID_10_" cx="50.268" cy="50.736" r="50.268"/>
+	</defs>
+	<clipPath id="SVGID_13_">
+		<use xlink:href="#SVGID_10_"  overflow="visible"/>
+	</clipPath>
+	
+		<path clip-path="url(#SVGID_13_)" fill="none" stroke="#FFFFFF" stroke-width="1.274" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" d="
+		M58.337,1.114c0,26.521-24.611,57.69-57.691,57.69"/>
+	
+		<path clip-path="url(#SVGID_13_)" fill="none" stroke="#91C848" stroke-width="2.229" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" d="
+		M5.773,74.147c26.282-9.184,50.325-34.374,52.565-73.033"/>
+	
+		<path clip-path="url(#SVGID_13_)" fill="none" stroke="#FFFFFF" stroke-width="1.91" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" d="
+		M71.398,5.115C68.229,47.946,41.807,71.836,9.455,80.087"/>
+</g>
+<polygon fill="#383838" points="162.582,32.563 145.871,32.563 139.838,32.563 139.838,65.975 145.871,65.975 145.871,51.546 
+	160.471,51.546 160.471,45.875 145.75,45.875 145.75,38.313 162.582,38.313 "/>
+<g>
+	<defs>
+		<rect id="SVGID_9_" y="0.469" width="460.563" height="100.535"/>
+	</defs>
+	<clipPath id="SVGID_14_">
+		<use xlink:href="#SVGID_9_"  overflow="visible"/>
+	</clipPath>
+	<path clip-path="url(#SVGID_14_)" fill="#383838" d="M119.307,47.202h-8.848v-8.889h8.848c2.454,0,4.444,1.99,4.444,4.445
+		C123.751,45.213,121.761,47.202,119.307,47.202 M123.065,52.271c4.185-1.207,6.437-3.942,6.437-7.884v-3.178
+		c0-5.309-4.709-8.646-9.488-8.646h-9.555h-6.033v33.412h6.033V52.953h6.093l7.4,13.021h7.24L123.065,52.271z"/>
+	<path clip-path="url(#SVGID_14_)" fill="#91C848" d="M88.52,42.758l6.194-0.422c0-7.642-6.998-10.417-11.503-10.417h-2.453
+		c-6.918,0-11.462,4.499-11.462,8.878v2.383c0,0-0.191,6.757,8.641,7.871l5.471,0.517c0,0,5.303,0.471,5.394,4.653
+		c0,2.593-3.188,4.695-7.119,4.695c-7.44,0-7.243-5.153-7.243-5.153l-6.108,0.423c0,5.753,4.664,10.408,11.139,10.408h3.861
+		c5.188,0,11.382-3.546,11.382-9.498v-3.057c0-3.303-2.775-6.596-7.36-7.36l-7.702-1.086c-4.404-0.502-4.203-3.096-4.203-3.096
+		c0-3.69,2.926-4.866,6.536-4.866C85.594,37.631,88.52,39.35,88.52,42.758"/>
+</g>
+<polygon fill="#383838" points="191.706,34.332 187.544,34.332 187.544,32.563 197.855,32.563 197.855,34.332 193.715,34.332 
+	193.715,45.97 191.706,45.97 "/>
+<polygon fill="#383838" points="209.373,39.98 201.956,39.98 201.956,45.969 199.947,45.969 199.947,32.564 201.956,32.564 
+	201.956,38.191 209.373,38.191 209.373,32.564 211.383,32.564 211.383,45.969 209.373,45.969 "/>
+<polygon fill="#383838" points="214.358,32.563 223.362,32.563 223.362,34.333 216.368,34.333 216.368,38.252 223.222,38.252 
+	223.222,40.021 216.368,40.021 216.368,44.2 223.362,44.2 223.362,45.97 214.358,45.97 "/>
+<g>
+	<defs>
+		<rect id="SVGID_8_" y="0.469" width="460.563" height="100.535"/>
+	</defs>
+	<clipPath id="SVGID_15_">
+		<use xlink:href="#SVGID_8_"  overflow="visible"/>
+	</clipPath>
+	<path clip-path="url(#SVGID_15_)" fill="#383838" d="M230.499,39.276c0-4.12,3.055-6.934,6.875-6.934
+		c2.633,0,4.281,1.266,5.326,2.834l-1.709,0.904c-0.703-1.125-2.029-1.949-3.617-1.949c-2.713,0-4.805,2.13-4.805,5.145
+		c0,2.995,2.092,5.146,4.805,5.146c1.588,0,2.914-0.824,3.617-1.949l1.709,0.904c-1.065,1.567-2.693,2.834-5.326,2.834
+		C233.554,46.211,230.499,43.396,230.499,39.276"/>
+</g>
+<polygon fill="#383838" points="244.709,32.563 253.713,32.563 253.713,34.333 246.719,34.333 246.719,38.252 253.573,38.252 
+	253.573,40.021 246.719,40.021 246.719,44.2 253.713,44.2 253.713,45.97 244.709,45.97 "/>
+<polygon fill="#383838" points="258.236,35.679 258.236,45.97 256.227,45.97 256.227,32.563 258.297,32.563 265.593,42.613 
+	265.593,32.563 267.603,32.563 267.603,45.97 265.653,45.97 "/>
+<polygon fill="#383838" points="273.854,34.332 269.693,34.332 269.693,32.563 280.004,32.563 280.004,34.332 275.864,34.332 
+	275.864,45.97 273.854,45.97 "/>
+<g>
+	<defs>
+		<rect id="SVGID_7_" y="0.469" width="460.563" height="100.535"/>
+	</defs>
+	<clipPath id="SVGID_16_">
+		<use xlink:href="#SVGID_7_"  overflow="visible"/>
+	</clipPath>
+	<path clip-path="url(#SVGID_16_)" fill="#383838" d="M287.482,34.332h-3.377v4.703h3.377c1.446,0,2.491-0.944,2.491-2.351
+		C289.974,35.277,288.929,34.332,287.482,34.332 M286.618,40.805h-2.513v5.164h-2.01V32.563h5.647c2.553,0,4.302,1.647,4.302,4.121
+		c0,2.412-1.628,3.697-3.337,3.919l3.437,5.365h-2.332L286.618,40.805z"/>
+</g>
+<polygon fill="#383838" points="294.518,32.563 303.521,32.563 303.521,34.333 296.527,34.333 296.527,38.252 303.381,38.252 
+	303.381,40.021 296.527,40.021 296.527,44.2 303.521,44.2 303.521,45.97 294.518,45.97 "/>
+<polygon fill="#383838" points="311.221,32.563 320.225,32.563 320.225,34.333 313.23,34.333 313.23,38.252 320.084,38.252 
+	320.084,40.021 313.23,40.021 313.23,45.97 311.221,45.97 "/>
+<g>
+	<defs>
+		<rect id="SVGID_6_" y="0.469" width="460.563" height="100.535"/>
+	</defs>
+	<clipPath id="SVGID_17_">
+		<use xlink:href="#SVGID_6_"  overflow="visible"/>
+	</clipPath>
+	<path clip-path="url(#SVGID_17_)" fill="#383838" d="M328.587,34.132c-2.874,0-4.684,2.19-4.684,5.145
+		c0,2.935,1.81,5.146,4.684,5.146c2.834,0,4.683-2.211,4.683-5.146C333.27,36.322,331.421,34.132,328.587,34.132 M328.587,32.343
+		c4,0,6.753,2.955,6.753,6.934c0,3.98-2.753,6.935-6.753,6.935s-6.753-2.954-6.753-6.935
+		C321.834,35.298,324.587,32.343,328.587,32.343"/>
+	<path clip-path="url(#SVGID_17_)" fill="#383838" d="M343.159,34.332h-3.377v4.703h3.377c1.447,0,2.493-0.944,2.493-2.351
+		C345.652,35.277,344.606,34.332,343.159,34.332 M342.295,40.805h-2.513v5.164h-2.009V32.563h5.646c2.553,0,4.302,1.647,4.302,4.121
+		c0,2.412-1.628,3.697-3.337,3.919l3.438,5.365h-2.332L342.295,40.805z"/>
+	<path clip-path="url(#SVGID_17_)" fill="#383838" d="M188.751,62.564c0.904,1.005,2.352,1.89,4.221,1.89
+		c2.17,0,2.934-1.105,2.934-2.07c0-1.407-1.527-1.81-3.236-2.251c-2.15-0.563-4.643-1.187-4.643-3.919
+		c0-2.211,1.95-3.819,4.744-3.819c2.07,0,3.698,0.663,4.884,1.869l-1.166,1.488c-1.025-1.087-2.432-1.568-3.879-1.568
+		c-1.488,0-2.512,0.764-2.512,1.889c0,1.206,1.447,1.588,3.115,2.01c2.191,0.583,4.743,1.267,4.743,4.12
+		c0,2.092-1.447,4.04-5.065,4.04c-2.392,0-4.14-0.863-5.286-2.13L188.751,62.564z"/>
+	<path clip-path="url(#SVGID_17_)" fill="#383838" d="M200.288,52.596h2.03v8.101c0,2.29,1.266,3.758,3.618,3.758
+		c2.351,0,3.597-1.468,3.597-3.758v-8.101h2.031v8.14c0,3.337-1.87,5.508-5.628,5.508c-3.759,0-5.648-2.191-5.648-5.487V52.596z"/>
+	<path clip-path="url(#SVGID_17_)" fill="#383838" d="M214.881,62.564c0.904,1.005,2.352,1.89,4.221,1.89
+		c2.17,0,2.934-1.105,2.934-2.07c0-1.407-1.527-1.81-3.236-2.251c-2.15-0.563-4.643-1.187-4.643-3.919
+		c0-2.211,1.95-3.819,4.744-3.819c2.07,0,3.698,0.663,4.884,1.869l-1.166,1.488c-1.025-1.087-2.432-1.568-3.879-1.568
+		c-1.488,0-2.512,0.764-2.512,1.889c0,1.206,1.447,1.588,3.115,2.01c2.191,0.583,4.743,1.267,4.743,4.12
+		c0,2.092-1.447,4.04-5.065,4.04c-2.392,0-4.14-0.863-5.286-2.13L214.881,62.564z"/>
+</g>
+<polygon fill="#383838" points="229.533,54.364 225.372,54.364 225.372,52.596 235.684,52.596 235.684,54.364 231.543,54.364 
+	231.543,66.001 229.533,66.001 "/>
+<path fill="#383838" d="M238.941,61.439h5.405l-2.713-7.096L238.941,61.439z M244.93,63.228h-6.572l-1.086,2.774h-2.211
+	l5.327-13.406h2.513l5.326,13.406h-2.212L244.93,63.228z"/>
+<rect x="249.835" y="52.596" fill="#383838" width="2.011" height="13.406"/>
+<polygon fill="#383838" points="256.85,55.711 256.85,66.002 254.84,66.002 254.84,52.596 256.909,52.596 264.205,62.645 
+	264.205,52.596 266.215,52.596 266.215,66.002 264.267,66.002 "/>
+<path fill="#383838" d="M271.684,61.439h5.406l-2.713-7.096L271.684,61.439z M277.673,63.228h-6.572l-1.086,2.774h-2.211
+	l5.327-13.406h2.512l5.326,13.406h-2.211L277.673,63.228z"/>
+<g>
+	<defs>
+		<rect id="SVGID_5_" y="0.469" width="460.563" height="100.535"/>
+	</defs>
+	<clipPath id="SVGID_18_">
+		<use xlink:href="#SVGID_5_"  overflow="visible"/>
+	</clipPath>
+	<path clip-path="url(#SVGID_18_)" fill="#383838" d="M288.587,64.232c1.407,0,2.251-0.804,2.251-2.109
+		c0-1.106-0.764-2.071-2.251-2.071h-4v4.181H288.587z M288.486,58.284c1.347,0,2.09-0.845,2.09-1.95s-0.743-1.969-2.09-1.969h-3.899
+		v3.919H288.486z M282.577,52.596h6.291c2.392,0,3.778,1.467,3.778,3.417c0,1.688-1.105,2.813-2.331,3.075
+		c1.427,0.221,2.593,1.668,2.593,3.296c0,2.11-1.407,3.618-3.879,3.618h-6.452V52.596z"/>
+</g>
+<polygon fill="#383838" points="295.4,52.596 297.411,52.596 297.411,64.232 303.501,64.232 303.501,66.002 295.4,66.002 "/>
+<polygon fill="#383838" points="305.712,52.596 314.716,52.596 314.716,54.365 307.722,54.365 307.722,58.284 314.576,58.284 
+	314.576,60.052 307.722,60.052 307.722,64.232 314.716,64.232 314.716,66.002 305.712,66.002 "/>
+<g>
+	<defs>
+		<rect id="SVGID_4_" y="0.469" width="460.563" height="100.535"/>
+	</defs>
+	<clipPath id="SVGID_19_">
+		<use xlink:href="#SVGID_4_"  overflow="visible"/>
+	</clipPath>
+	<path clip-path="url(#SVGID_19_)" fill="#383838" d="M327.802,54.364h-3.377v4.703h3.377c1.447,0,2.493-0.944,2.493-2.352
+		S329.249,54.364,327.802,54.364 M326.938,60.836h-2.513v5.166h-2.009V52.596h5.646c2.553,0,4.302,1.648,4.302,4.12
+		c0,2.412-1.628,3.698-3.337,3.919l3.438,5.367h-2.332L326.938,60.836z"/>
+	<path clip-path="url(#SVGID_19_)" fill="#383838" d="M341.027,54.164c-2.874,0-4.683,2.189-4.683,5.145
+		c0,2.935,1.809,5.146,4.683,5.146c2.834,0,4.683-2.211,4.683-5.146C345.71,56.354,343.861,54.164,341.027,54.164 M341.027,52.375
+		c4,0,6.753,2.954,6.753,6.934c0,3.98-2.753,6.935-6.753,6.935s-6.753-2.954-6.753-6.935
+		C334.274,55.329,337.027,52.375,341.027,52.375"/>
+</g>
+<path fill="#383838" d="M351.982,61.439h5.406l-2.713-7.096L351.982,61.439z M357.972,63.228h-6.572l-1.086,2.774h-2.211
+	l5.327-13.406h2.512l5.326,13.406h-2.211L357.972,63.228z"/>
+<g>
+	<defs>
+		<rect id="SVGID_3_" y="0.469" width="460.563" height="100.535"/>
+	</defs>
+	<clipPath id="SVGID_20_">
+		<use xlink:href="#SVGID_3_"  overflow="visible"/>
+	</clipPath>
+	<path clip-path="url(#SVGID_20_)" fill="#383838" d="M367.66,64.232c3.095,0,4.884-2.211,4.884-4.924
+		c0-2.754-1.729-4.943-4.884-4.943h-2.774v9.867H367.66z M362.876,52.596h4.784c4.18,0,6.954,2.854,6.954,6.713
+		c0,3.879-2.774,6.693-6.954,6.693h-4.784V52.596z"/>
+</g>
+<polygon fill="#383838" points="382.232,52.596 391.236,52.596 391.236,54.365 384.242,54.365 384.242,58.284 391.097,58.284 
+	391.097,60.052 384.242,60.052 384.242,66.002 382.232,66.002 "/>
+<g>
+	<defs>
+		<rect id="SVGID_2_" y="0.469" width="460.563" height="100.535"/>
+	</defs>
+	<clipPath id="SVGID_21_">
+		<use xlink:href="#SVGID_2_"  overflow="visible"/>
+	</clipPath>
+	<path clip-path="url(#SVGID_21_)" fill="#383838" d="M398.795,54.364h-3.377v4.703h3.377c1.446,0,2.491-0.944,2.491-2.352
+		S400.241,54.364,398.795,54.364 M397.931,60.836h-2.513v5.166h-2.01V52.596h5.647c2.553,0,4.302,1.648,4.302,4.12
+		c0,2.412-1.628,3.698-3.337,3.919l3.437,5.367h-2.332L397.931,60.836z"/>
+</g>
+<polygon fill="#383838" points="405.83,52.596 414.834,52.596 414.834,54.365 407.84,54.365 407.84,58.284 414.693,58.284 
+	414.693,60.052 407.84,60.052 407.84,64.232 414.834,64.232 414.834,66.002 405.83,66.002 "/>
+<rect x="417.347" y="52.596" fill="#383838" width="2.011" height="13.406"/>
+<g>
+	<defs>
+		<rect id="SVGID_1_" y="0.469" width="460.563" height="100.535"/>
+	</defs>
+	<clipPath id="SVGID_22_">
+		<use xlink:href="#SVGID_1_"  overflow="visible"/>
+	</clipPath>
+	<path clip-path="url(#SVGID_22_)" fill="#383838" d="M428.743,52.375c2.513,0,4.181,1.145,5.307,2.652l-1.628,0.944
+		c-0.765-1.024-2.11-1.808-3.679-1.808c-2.794,0-4.884,2.13-4.884,5.145c0,2.995,2.09,5.165,4.884,5.165
+		c1.487,0,2.754-0.723,3.397-1.326v-2.412h-4.301v-1.769h6.31v4.925c-1.286,1.426-3.135,2.371-5.406,2.371
+		c-3.839,0-6.954-2.773-6.954-6.954S424.904,52.375,428.743,52.375"/>
+</g>
+<polygon fill="#383838" points="446.15,60.012 438.733,60.012 438.733,66.001 436.724,66.001 436.724,52.596 438.733,52.596 
+	438.733,58.223 446.15,58.223 446.15,52.596 448.16,52.596 448.16,66.001 446.15,66.001 "/>
+<polygon fill="#383838" points="454.411,54.364 450.25,54.364 450.25,52.596 460.562,52.596 460.562,54.364 456.422,54.364 
+	456.422,66.001 454.411,66.001 "/>
+<line fill="none" stroke="#383838" stroke-width="1.592" stroke-miterlimit="10" x1="175.063" y1="32.563" x2="175.063" y2="65.975"/>
+</svg>
+<span class="pill">Speaker upload</span></div>
+    <div class="kicker" data-event-name></div>
+    <h1>Upload your presentation</h1>
+    <p data-event-dates></p>
+  </header>
+
+  <div id="bad-link" class="card hidden">
+    <div class="msg err" style="margin:0">This link is incomplete. Please open the upload link exactly as it appears in the organisers’ email.</div>
+  </div>
+
+  <div id="loading" class="card"><span class="fine" style="margin:0">Loading the programme…</span></div>
+
+  <div id="form" class="card hidden">
+    <div class="step">
+      <div class="num">1</div>
+      <div class="body">
+        <h2>Choose your talk</h2>
+        <select id="talk"><option value="">Select your session and talk…</option></select>
+        <p class="hint">Presentation not listed, or sending something extra such as a video? Choose
+          <b>“Not listed / additional file”</b> at the very end of the list and describe the file.</p>
+        <div id="talk-info" class="talk-info hidden"></div>
+        <div id="extra-box" class="hidden">
+          <label for="desc" class="desc-label">Describe this file <span class="req">(required – it becomes the file name)</span></label>
+          <input id="desc" type="text" maxlength="100" autocomplete="off"
+                 placeholder="e.g. Demo video for J. Smith’s talk, Day 1 11:10">
+        </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="num">2</div>
+      <div class="body">
+        <h2>Add your file</h2>
+        <label id="drop" class="drop disabled">
+          <input id="file" type="file" hidden>
+          <div id="drop-text"><strong>Drag your file here</strong> or click to choose<br>
+            <span class="fine">Presentations, PDFs, videos, audio and images · no size limit</span></div>
+        </label>
+        <button id="go" class="btn primary big" disabled>Upload</button>
+        <div id="progress-wrap" class="hidden">
+          <div class="progress"><div id="bar"></div></div>
+          <div class="progress-label"><span id="plabel">Starting…</span><span id="pspeed"></span></div>
+        </div>
+        <div id="msg" class="msg hidden"></div>
+      </div>
+    </div>
+
+    <p class="fine">Need to change something later? Just upload again with this same link. The newest upload replaces the previous one, and earlier versions are kept.
+      Videos can be embedded in your presentation or uploaded separately as an additional file.<span id="contact"></span></p>
+  </div>
+</div>
+
+<script>window.SRF_CONFIG = {"eventName": "13th International SRF Workshop", "eventDates": "7–8 December 2026 · Cambridge", "contactEmail": "", "apiUrl": "https://script.google.com/macros/s/AKfycbwZG7OkSjjjU2TqpD2ujIIr8DdxFmh9ZTpwi5wTxIkGn3DGeT3hEQg58XZ539ac0i5mgQ/exec", "code": ""};</script>
+<script>
+/* Shared helpers for the upload and downloads pages.
+   Normally the pages call the Apps Script API with fetch() and credentials:"omit", so the request is
+   anonymous and the visitor's Google login(s) can never interfere. google.script.run is only used by the
+   backup copy of the pages that Google itself serves. */
+const CFG = window.SRF_CONFIG;
+const HAS_GAS = !CFG.apiUrl && !!(window.google && google.script && google.script.run);
+
+function gasCall(payload) {
+  return new Promise((resolve, reject) =>
+    google.script.run.withSuccessHandler((s) => resolve(JSON.parse(s))).withFailureHandler(reject).rpc(payload));
+}
+
+async function api(action, body = {}, { retries = 3 } = {}) {
+  let lastErr;
+  for (let attempt = 0; attempt <= retries; attempt++) {
+    try {
+      const payload = JSON.stringify(Object.assign({ action }, body));
+      let j;
+      if (HAS_GAS) {
+        j = await gasCall(payload);
+      } else {
+        const r = await fetch(CFG.apiUrl, { method: "POST", body: payload, redirect: "follow", credentials: "omit", cache: "no-store" });
+        const text = await r.text();
+        try { j = JSON.parse(text); } catch (e) { throw new Error("Unexpected reply from server (" + r.status + ")"); }
+      }
+      if (!j.ok) {
+        const e = new Error(j.error || "Request failed");
+        e.userFacing = !/^Server error/.test(j.error || "");
+        if (e.userFacing) throw e;
+        lastErr = e;
+      } else {
+        return j;
+      }
+    } catch (e) {
+      if (e.userFacing) throw e;
+      lastErr = e;
+    }
+    await sleep(700 * Math.pow(2, attempt));
+  }
+  throw new Error("Could not reach the server (" + (lastErr && lastErr.message) + "). Check your connection and try again.");
+}
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+function esc(s) {
+  return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+function fmtBytes(n) {
+  if (!n && n !== 0) return "";
+  const u = ["B", "KB", "MB", "GB"];
+  let i = 0;
+  while (n >= 1024 && i < u.length - 1) { n /= 1024; i++; }
+  return (i ? n.toFixed(n < 10 ? 1 : 0) : n) + " " + u[i];
+}
+
+function fmtTime(hhmm) {
+  return hhmm ? hhmm.slice(0, 2) + ":" + hhmm.slice(2) : "";
+}
+
+function fmtWhen(iso) {
+  if (!iso) return "";
+  return new Date(iso).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+}
+
+function roomLabel(code, rooms) {
+  const r = rooms && rooms[code];
+  return r ? `${code} - ${r.name}` : code || "";
+}
+
+function dayLabel(d, days) {
+  return (days && days[String(d)]) || "Day " + d;
+}
+
+function sessionStart(talks) {
+  const t = talks.map((x) => x.time).filter(Boolean).sort();
+  return t.length ? t[0] : "";
+}
+
+function presenterLine(t) {
+  const a = t.authors || "";
+  return a.length > 90 ? a.slice(0, 88) + "…" : a;
+}
+
+function setHeader() {
+  document.querySelectorAll("[data-event-name]").forEach((el) => (el.textContent = CFG.eventName));
+  document.querySelectorAll("[data-event-dates]").forEach((el) => (el.textContent = CFG.eventDates));
+}
+
+/** Windows-safe file/folder name. */
+function safeName(s) {
+  return String(s).replace(/[\\/:*?"<>|]+/g, "-").replace(/\s+/g, " ").trim().replace(/[ .]+$/, "").slice(0, 80);
+}
+</script>
+
+<script>
+const code = CFG.code || new URLSearchParams(location.search).get("k") || "";
+const $ = (id) => document.getElementById(id);
+let DATA = null, file = null, busy = false;
+setHeader();
+if (CFG.contactEmail) $("contact").innerHTML = ` Problems? Email <a href="mailto:${esc(CFG.contactEmail)}">${esc(CFG.contactEmail)}</a>.`;
+
+async function load() {
+  if (!code) { $("loading").classList.add("hidden"); $("bad-link").classList.remove("hidden"); return; }
+  try {
+    DATA = await api("talks", { code });
+  } catch (e) {
+    $("loading").classList.add("hidden");
+    $("bad-link").classList.remove("hidden");
+    $("bad-link").querySelector(".msg").textContent = e.message;
+    return;
+  }
+  const sel = $("talk");
+  const prev = sel.value;
+  sel.length = 1;
+  const sessions = DATA.sessions.concat(DATA.talks.some((t) => t.session === "STEST") ? [{ id: "STEST", day: 9, name: "TEST", room: "TEST" }] : []);
+  for (const s of sessions) {
+    const talks = DATA.talks.filter((t) => t.session === s.id);
+    if (!talks.length) continue;
+    const g = document.createElement("optgroup");
+    g.label = `Day ${s.day} · ${fmtTime(sessionStart(talks))} · ${s.room} — ${s.name}`;
+    for (const t of talks) {
+      const o = document.createElement("option");
+      o.value = t.id;
+      const who = (t.authors || "").split(",")[0];
+      const title = t.title.length > 70 ? t.title.slice(0, 68) + "…" : t.title;
+      o.textContent = `${fmtTime(t.time)}  ${who} — ${title}${t.version ? "  ✓" : ""}`;
+      g.appendChild(o);
+    }
+    sel.appendChild(g);
+  }
+  const og = document.createElement("optgroup");
+  og.label = "Other";
+  const ox = document.createElement("option");
+  ox.value = DATA.extraId;
+  ox.textContent = "Not listed / additional file (e.g. a video)";
+  og.appendChild(ox);
+  sel.appendChild(og);
+  $("file").setAttribute("accept", DATA.allowedExt.map((e) => "." + e).join(","));
+  sel.value = prev;
+  $("loading").classList.add("hidden");
+  $("form").classList.remove("hidden");
+  showTalk();
+}
+
+function currentTalk() {
+  if (!DATA) return null;
+  const v = $("talk").value;
+  if (v && v === DATA.extraId) return { id: v, extra: true };
+  return DATA.talks.find((t) => t.id === v);
+}
+
+function showTalk() {
+  const t = currentTalk();
+  const info = $("talk-info");
+  $("drop").classList.toggle("disabled", !t);
+  $("extra-box").classList.toggle("hidden", !(t && t.extra));
+  if (!t) { info.classList.add("hidden"); refreshButton(); return; }
+  if (t.extra) {
+    info.innerHTML = `<div class="t">Additional file</div>
+      <div class="meta">For a presentation that isn’t listed, or extras such as videos. Each upload is kept as a separate file,
+      named after your description – so please say whose talk it belongs to.</div>`;
+    info.classList.remove("hidden");
+    refreshButton();
+    $("desc").focus();
+    return;
+  }
+  const s = DATA.sessions.find((x) => x.id === t.session) || { name: "" };
+  info.innerHTML = `<div class="t">${esc(t.title)}</div>
+    <div class="meta">${esc(t.authors)}</div>
+    <div class="meta">${esc(dayLabel(t.day, DATA.days))} · ${fmtTime(t.time)} · ${esc(roomLabel(t.room, DATA.rooms))}</div>
+    <div class="meta">${esc(s.name)}</div>
+    ${t.version ? `<div class="meta" style="color:var(--warn);margin-top:6px">Slides already received (version ${t.version}, ${esc(fmtWhen(t.uploadedAt))}). Uploading again will replace them.</div>` : ""}`;
+  info.classList.remove("hidden");
+  refreshButton();
+}
+
+function setFile(f) {
+  if (!f) return;
+  const ext = (f.name.split(".").pop() || "").toLowerCase();
+  if (DATA && !DATA.allowedExt.includes(ext)) { showMsg("err", `“.${esc(ext)}” files aren’t accepted. Please upload a presentation, PDF, video, audio or image file.`); return; }
+  if (f.size === 0) { showMsg("err", "That file is empty."); return; }
+  file = f;
+  hideMsg();
+  $("drop-text").innerHTML = `<div class="file">${esc(f.name)}</div><span class="fine">${fmtBytes(f.size)} · click to choose a different file</span>`;
+  refreshButton();
+}
+
+function refreshButton() {
+  const t = currentTalk();
+  const descOk = !(t && t.extra) || $("desc").value.trim().length >= 3;
+  $("go").disabled = busy || !t || !file || !descOk;
+  $("go").textContent = t && t.version ? `Upload and replace version ${t.version}` : (t && t.extra ? "Upload additional file" : "Upload");
+}
+
+function showMsg(kind, html) { const m = $("msg"); m.className = "msg " + kind; m.innerHTML = html; }
+function hideMsg() { $("msg").className = "msg hidden"; }
+
+$("talk").addEventListener("change", () => { hideMsg(); showTalk(); });
+$("desc").addEventListener("input", refreshButton);
+$("file").addEventListener("change", (e) => setFile(e.target.files[0]));
+const drop = $("drop");
+["dragenter", "dragover"].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add("over"); }));
+["dragleave", "drop"].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.remove("over"); }));
+drop.addEventListener("drop", (e) => setFile(e.dataTransfer.files[0]));
+window.addEventListener("beforeunload", (e) => { if (busy) { e.preventDefault(); e.returnValue = ""; } });
+
+/* ---------------- upload ---------------- */
+const DIRECT_CHUNK = 8 * 1024 * 1024;   // multiples of 256 KB
+const PROXY_CHUNK = 4 * 1024 * 1024;
+
+function putDirect(url, blob, offset, total, onProgress) {
+  return new Promise((resolve, reject) => {
+    const x = new XMLHttpRequest();
+    x.open("PUT", url);
+    x.timeout = 5 * 60 * 1000;
+    x.setRequestHeader("Content-Range", `bytes ${offset}-${offset + blob.size - 1}/${total}`);
+    x.upload.onprogress = (e) => onProgress(e.loaded);
+    x.onload = () => resolve(x.status);
+    x.onerror = () => reject(new Error("network"));
+    x.ontimeout = () => reject(new Error("timeout"));
+    x.send(blob);
+  });
+}
+
+function toBase64(blob) {
+  return new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve(r.result.split(",")[1]);
+    r.onerror = reject;
+    r.readAsDataURL(blob);
+  });
+}
+
+async function upload() {
+  const t = currentTalk();
+  if (!t || !file || busy) return;
+  busy = true; refreshButton(); hideMsg();
+  $("talk").disabled = true; $("desc").disabled = true; drop.classList.add("disabled");
+  $("progress-wrap").classList.remove("hidden");
+  const total = file.size;
+  const t0 = Date.now();
+  const progress = (done) => {
+    const pct = Math.min(100, (done / total) * 100);
+    $("bar").style.width = pct.toFixed(1) + "%";
+    $("plabel").textContent = `${pct.toFixed(0)}% · ${fmtBytes(done)} of ${fmtBytes(total)}`;
+    const secs = (Date.now() - t0) / 1000;
+    if (secs > 2 && done > 0) $("pspeed").textContent = fmtBytes(done / secs) + "/s";
+  };
+  try {
+    const { uploadUrl } = await api("startUpload", {
+      code, talkId: t.id, fileName: file.name, size: total, mimeType: file.type || "application/octet-stream", origin: location.origin,
+      description: t.extra ? $("desc").value.trim() : "",
+    });
+    let offset = 0, mode = "direct", directOk = false, errors = 0, finished = false;
+    progress(0);
+    while (!finished) {
+      try {
+        if (mode === "direct") {
+          const end = Math.min(offset + DIRECT_CHUNK, total);
+          const status = await putDirect(uploadUrl, file.slice(offset, end), offset, total, (l) => progress(offset + l));
+          if (status === 200 || status === 201) { finished = true; break; }
+          if (status === 308) { directOk = true; offset = end; errors = 0; progress(offset); continue; }
+          throw new Error("status " + status);
+        } else {
+          const end = Math.min(offset + PROXY_CHUNK, total);
+          const data = await toBase64(file.slice(offset, end));
+          const r = await api("uploadChunk", { code, uploadUrl, offset, total, data }, { retries: 0 });
+          if (r.done) { finished = true; break; }
+          offset = r.nextOffset; errors = 0; progress(offset);
+        }
+      } catch (e) {
+        if (e.userFacing) throw e;
+        errors++;
+        if (errors > 8) throw new Error("The connection keeps dropping. Please try again on a more stable network – nothing is lost, just upload again.");
+        if (mode === "direct" && !directOk) mode = "proxy";   // browser can't talk to Drive directly: go via the server
+        $("plabel").textContent = "Connection hiccup, resuming…";
+        await sleep(1000 * errors);
+        const st = await api("uploadStatus", { code, uploadUrl, total });
+        if (st.done) { finished = true; break; }
+        offset = st.nextOffset;
+      }
+    }
+    progress(total);
+    $("plabel").textContent = "Saving…";
+    const res = await api("finalize", { code, talkId: t.id, uploadUrl, total }, { retries: 5 });
+    if (res.extra) {
+      showMsg("ok", `<b>Thank you, your file has been received.</b><br>Saved as: <span style="word-break:break-all">${esc(res.name)}</span>`);
+      $("desc").value = "";
+    } else {
+      showMsg("ok", `<b>Thank you, your slides have been received.</b><br>
+        ${res.replaced ? `This replaces your previous upload. ` : ""}Saved as version ${res.version}: <span style="word-break:break-all">${esc(res.name)}</span>`);
+    }
+    file = null;
+    $("drop-text").innerHTML = `<strong>Drag another file here</strong> or click to choose (to replace this one)`;
+    $("file").value = "";
+    await load();
+  } catch (e) {
+    showMsg("err", esc(e.message) + (CFG.contactEmail ? ` If this keeps happening, email <a href="mailto:${esc(CFG.contactEmail)}">${esc(CFG.contactEmail)}</a>.` : ""));
+  } finally {
+    busy = false;
+    $("talk").disabled = false;
+    $("desc").disabled = false;
+    drop.classList.toggle("disabled", !currentTalk());
+    $("progress-wrap").classList.add("hidden");
+    $("pspeed").textContent = "";
+    refreshButton();
+  }
+}
+$("go").addEventListener("click", upload);
+load();
+</script>
+</body>
+</html>

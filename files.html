@@ -1,0 +1,831 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="light only">
+<title>Presentation Downloads</title>
+<style>
+:root {
+  --bg: #f3f5f3;
+  --surface: #ffffff;
+  --surface-2: #eef1ee;
+  --text: #2b2b2b;
+  --ink: #383838;
+  --muted: #646b66;
+  --border: #d8ddd8;
+  --accent: #5e8f1f;          /* CSRF green, darkened for text/buttons */
+  --accent-bright: #91c848;   /* CSRF logo green */
+  --accent-ink: #ffffff;
+  --accent-soft: #eef6e4;
+  --ok: #3d7a12;
+  --ok-soft: #e7f3da;
+  --warn: #8a5300;
+  --warn-soft: #fcefd9;
+  --err: #b42318;
+  --err-soft: #fde8e6;
+  --new: #6d3fc0;
+  --new-soft: #efe8fb;
+  --link: #0b63b6;
+  --radius: 10px;
+  --shadow: 0 1px 2px rgba(20, 24, 20, .06), 0 4px 16px rgba(20, 24, 20, .05);
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font: 15px/1.5 Arial, Helvetica, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+button, input, select { font-family: Arial, Helvetica, sans-serif; }
+a { color: var(--link); }
+.wrap { max-width: 780px; margin: 0 auto; padding: 24px 16px 64px; }
+.wrap.wide { max-width: 1120px; }
+
+header.top { margin-bottom: 22px; }
+header.top .brand { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-bottom: 14px;
+                    border-bottom: 3px solid var(--accent-bright); margin-bottom: 16px; }
+.logo { height: 44px; width: auto; display: block; max-width: 70vw; }
+header.top .pill { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #fff;
+                   background: var(--ink); padding: 5px 10px; border-radius: 4px; white-space: nowrap; }
+header.top .kicker { font-size: 13px; font-weight: 700; color: var(--muted); }
+header.top h1 { font-size: 27px; line-height: 1.2; margin: 4px 0 2px; color: var(--ink); }
+header.top p { margin: 0; color: var(--muted); }
+
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding: 24px; }
+.card + .card { margin-top: 16px; }
+
+.step { display: flex; gap: 14px; }
+.step + .step { margin-top: 26px; }
+.step .num { flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; font-weight: 700; font-size: 14px; }
+.step .body { flex: 1; min-width: 0; }
+.step h2 { font-size: 16px; margin: 3px 0 10px; }
+
+select, input[type=password], input[type=text] {
+  width: 100%; font-size: 15px; color: var(--text); background: var(--surface);
+  border: 1px solid var(--border); border-radius: 8px; padding: 11px 12px;
+}
+select:focus, input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+.talk-info { margin-top: 12px; background: var(--surface-2); border-left: 3px solid var(--accent-bright); border-radius: 6px; padding: 12px 14px; font-size: 14px; }
+.talk-info .t { font-weight: 700; }
+.talk-info .meta { color: var(--muted); margin-top: 2px; }
+
+.drop {
+  display: block;
+  border: 2px dashed var(--border); border-radius: var(--radius); padding: 28px 16px; text-align: center;
+  cursor: pointer; transition: border-color .15s, background .15s; color: var(--muted);
+}
+.drop:hover, .drop.over { border-color: var(--accent); background: var(--accent-soft); color: var(--text); }
+.drop strong { color: var(--text); }
+.drop .file { color: var(--text); font-weight: 700; word-break: break-all; }
+.drop.disabled { opacity: .5; pointer-events: none; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  font-size: 15px; font-weight: 700; border-radius: 8px; padding: 10px 16px; cursor: pointer;
+  border: 1px solid var(--border); background: var(--surface); color: var(--text); white-space: nowrap;
+}
+.btn:hover { background: var(--surface-2); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.btn.primary:hover { filter: brightness(1.08); }
+.btn.dark { background: var(--ink); border-color: var(--ink); color: #fff; }
+.btn.big { width: 100%; padding: 14px; font-size: 16px; margin-top: 18px; }
+.btn.small { padding: 6px 10px; font-size: 13px; border-radius: 6px; }
+.btn.danger { color: var(--err); border-color: #efc2bd; }
+.btn.danger:hover { background: var(--err-soft); }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+
+.progress { height: 10px; background: var(--surface-2); border-radius: 99px; overflow: hidden; margin-top: 18px; }
+.progress > div { height: 100%; width: 0; background: var(--accent-bright); transition: width .2s; }
+.progress-label { font-size: 13px; color: var(--muted); margin-top: 6px; display: flex; justify-content: space-between; gap: 10px; }
+
+.msg { border-radius: 8px; padding: 12px 14px; margin-top: 16px; font-size: 14px; }
+.msg.ok { background: var(--ok-soft); color: var(--ok); }
+.msg.ok b { color: var(--text); }
+.msg.err { background: var(--err-soft); color: var(--err); }
+.msg.warn { background: var(--warn-soft); color: var(--warn); }
+.hidden { display: none !important; }
+.fine { font-size: 13px; color: var(--muted); margin-top: 18px; }
+
+.hint { font-size: 13px; color: var(--muted); margin: 8px 0 0; }
+.desc-label { display: block; font-weight: 700; font-size: 14px; margin: 14px 0 6px; }
+.req { font-weight: 400; color: var(--muted); }
+.extra-row .who { font-weight: 700; }
+
+/* ----- downloads page ----- */
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 20px; }
+.toolbar .stats { flex: 1; min-width: 220px; }
+.toolbar .stats .big { font-size: 22px; font-weight: 700; }
+.toolbar .stats .sub { color: var(--muted); font-size: 13px; }
+.meter { height: 6px; background: var(--surface-2); border-radius: 99px; overflow: hidden; margin-top: 6px; max-width: 320px; }
+.meter > div { height: 100%; background: var(--accent-bright); }
+
+h2.day { font-size: 17px; margin: 30px 0 12px; padding: 8px 12px; background: var(--ink); color: #fff; border-radius: 6px; }
+.session { padding: 0; overflow: hidden; }
+.session + .session { margin-top: 14px; }
+.session-head { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--border);
+                background: var(--accent-soft); box-shadow: inset 4px 0 0 var(--accent-bright); }
+.session-head .name { flex: 1; min-width: 220px; }
+.session-head .name b { display: block; font-size: 15px; }
+.session-head .name span { font-size: 13px; color: var(--muted); }
+.count { font-size: 13px; font-weight: 700; color: var(--muted); }
+
+.row { display: grid; grid-template-columns: 56px 1fr auto; gap: 4px 14px; align-items: center; padding: 11px 16px; }
+.row + .row { border-top: 1px solid var(--border); }
+.row .time { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--muted); }
+.row .who { font-weight: 700; font-size: 14px; }
+.row .title { font-size: 13px; color: var(--muted); }
+.row .file { font-size: 12px; color: var(--muted); margin-top: 3px; word-break: break-all; }
+.row .actions { display: flex; gap: 8px; align-items: center; justify-content: flex-end; }
+.badge { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 99px; letter-spacing: .02em; }
+.badge.ok { background: var(--ok-soft); color: var(--ok); }
+.badge.missing { background: var(--warn-soft); color: var(--warn); }
+.badge.new { background: var(--new-soft); color: var(--new); }
+details.history { grid-column: 2 / -1; font-size: 12px; color: var(--muted); }
+details.history summary { cursor: pointer; }
+details.history a { cursor: pointer; }
+
+.overlay { position: fixed; inset: auto 16px 16px auto; width: min(400px, calc(100vw - 32px)); z-index: 10; }
+.overlay .card { padding: 16px 18px; }
+.overlay .progress { margin-top: 10px; }
+
+@media (max-width: 640px) {
+  header.top h1 { font-size: 22px; }
+  .logo { height: 36px; }
+  .card { padding: 18px; }
+  .row { grid-template-columns: 1fr; }
+  .row .time { font-size: 13px; }
+  .row .actions { justify-content: flex-start; }
+  details.history { grid-column: 1; }
+}
+</style>
+
+</head>
+<body>
+<div class="wrap wide">
+  <header class="top">
+    <div class="brand"><svg class="logo" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 -0.996 461 102" role="img" aria-label="Centre for Sustainable Road Freight">
+<defs>
+</defs>
+<g>
+	<defs>
+		<rect id="SVGID_11_" y="0.469" width="460.563" height="100.535"/>
+	</defs>
+	<clipPath id="SVGID_12_">
+		<use xlink:href="#SVGID_11_"  overflow="visible"/>
+	</clipPath>
+	<path clip-path="url(#SVGID_12_)" fill="#383838" d="M100.535,50.736c0,27.762-22.506,50.268-50.268,50.268S0,78.498,0,50.736
+		S22.505,0.468,50.267,0.468S100.535,22.975,100.535,50.736"/>
+</g>
+<g>
+	<defs>
+		<circle id="SVGID_10_" cx="50.268" cy="50.736" r="50.268"/>
+	</defs>
+	<clipPath id="SVGID_13_">
+		<use xlink:href="#SVGID_10_"  overflow="visible"/>
+	</clipPath>
+	
+		<path clip-path="url(#SVGID_13_)" fill="none" stroke="#FFFFFF" stroke-width="1.274" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" d="
+		M58.337,1.114c0,26.521-24.611,57.69-57.691,57.69"/>
+	
+		<path clip-path="url(#SVGID_13_)" fill="none" stroke="#91C848" stroke-width="2.229" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" d="
+		M5.773,74.147c26.282-9.184,50.325-34.374,52.565-73.033"/>
+	
+		<path clip-path="url(#SVGID_13_)" fill="none" stroke="#FFFFFF" stroke-width="1.91" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" d="
+		M71.398,5.115C68.229,47.946,41.807,71.836,9.455,80.087"/>
+</g>
+<polygon fill="#383838" points="162.582,32.563 145.871,32.563 139.838,32.563 139.838,65.975 145.871,65.975 145.871,51.546 
+	160.471,51.546 160.471,45.875 145.75,45.875 145.75,38.313 162.582,38.313 "/>
+<g>
+	<defs>
+		<rect id="SVGID_9_" y="0.469" width="460.563" height="100.535"/>
+	</defs>
+	<clipPath id="SVGID_14_">
+		<use xlink:href="#SVGID_9_"  overflow="visible"/>
+	</clipPath>
+	<path clip-path="url(#SVGID_14_)" fill="#383838" d="M119.307,47.202h-8.848v-8.889h8.848c2.454,0,4.444,1.99,4.444,4.445
+		C123.751,45.213,121.761,47.202,119.307,47.202 M123.065,52.271c4.185-1.207,6.437-3.942,6.437-7.884v-3.178
+		c0-5.309-4.709-8.646-9.488-8.646h-9.555h-6.033v33.412h6.033V52.953h6.093l7.4,13.021h7.24L123.065,52.271z"/>
+	<path clip-path="url(#SVGID_14_)" fill="#91C848" d="M88.52,42.758l6.194-0.422c0-7.642-6.998-10.417-11.503-10.417h-2.453
+		c-6.918,0-11.462,4.499-11.462,8.878v2.383c0,0-0.191,6.757,8.641,7.871l5.471,0.517c0,0,5.303,0.471,5.394,4.653
+		c0,2.593-3.188,4.695-7.119,4.695c-7.44,0-7.243-5.153-7.243-5.153l-6.108,0.423c0,5.753,4.664,10.408,11.139,10.408h3.861
+		c5.188,0,11.382-3.546,11.382-9.498v-3.057c0-3.303-2.775-6.596-7.36-7.36l-7.702-1.086c-4.404-0.502-4.203-3.096-4.203-3.096
+		c0-3.69,2.926-4.866,6.536-4.866C85.594,37.631,88.52,39.35,88.52,42.758"/>
+</g>
+<polygon fill="#383838" points="191.706,34.332 187.544,34.332 187.544,32.563 197.855,32.563 197.855,34.332 193.715,34.332 
+	193.715,45.97 191.706,45.97 "/>
+<polygon fill="#383838" points="209.373,39.98 201.956,39.98 201.956,45.969 199.947,45.969 199.947,32.564 201.956,32.564 
+	201.956,38.191 209.373,38.191 209.373,32.564 211.383,32.564 211.383,45.969 209.373,45.969 "/>
+<polygon fill="#383838" points="214.358,32.563 223.362,32.563 223.362,34.333 216.368,34.333 216.368,38.252 223.222,38.252 
+	223.222,40.021 216.368,40.021 216.368,44.2 223.362,44.2 223.362,45.97 214.358,45.97 "/>
+<g>
+	<defs>
+		<rect id="SVGID_8_" y="0.469" width="460.563" height="100.535"/>
+	</defs>
+	<clipPath id="SVGID_15_">
+		<use xlink:href="#SVGID_8_"  overflow="visible"/>
+	</clipPath>
+	<path clip-path="url(#SVGID_15_)" fill="#383838" d="M230.499,39.276c0-4.12,3.055-6.934,6.875-6.934
+		c2.633,0,4.281,1.266,5.326,2.834l-1.709,0.904c-0.703-1.125-2.029-1.949-3.617-1.949c-2.713,0-4.805,2.13-4.805,5.145
+		c0,2.995,2.092,5.146,4.805,5.146c1.588,0,2.914-0.824,3.617-1.949l1.709,0.904c-1.065,1.567-2.693,2.834-5.326,2.834
+		C233.554,46.211,230.499,43.396,230.499,39.276"/>
+</g>
+<polygon fill="#383838" points="244.709,32.563 253.713,32.563 253.713,34.333 246.719,34.333 246.719,38.252 253.573,38.252 
+	253.573,40.021 246.719,40.021 246.719,44.2 253.713,44.2 253.713,45.97 244.709,45.97 "/>
+<polygon fill="#383838" points="258.236,35.679 258.236,45.97 256.227,45.97 256.227,32.563 258.297,32.563 265.593,42.613 
+	265.593,32.563 267.603,32.563 267.603,45.97 265.653,45.97 "/>
+<polygon fill="#383838" points="273.854,34.332 269.693,34.332 269.693,32.563 280.004,32.563 280.004,34.332 275.864,34.332 
+	275.864,45.97 273.854,45.97 "/>
+<g>
+	<defs>
+		<rect id="SVGID_7_" y="0.469" width="460.563" height="100.535"/>
+	</defs>
+	<clipPath id="SVGID_16_">
+		<use xlink:href="#SVGID_7_"  overflow="visible"/>
+	</clipPath>
+	<path clip-path="url(#SVGID_16_)" fill="#383838" d="M287.482,34.332h-3.377v4.703h3.377c1.446,0,2.491-0.944,2.491-2.351
+		C289.974,35.277,288.929,34.332,287.482,34.332 M286.618,40.805h-2.513v5.164h-2.01V32.563h5.647c2.553,0,4.302,1.647,4.302,4.121
+		c0,2.412-1.628,3.697-3.337,3.919l3.437,5.365h-2.332L286.618,40.805z"/>
+</g>
+<polygon fill="#383838" points="294.518,32.563 303.521,32.563 303.521,34.333 296.527,34.333 296.527,38.252 303.381,38.252 
+	303.381,40.021 296.527,40.021 296.527,44.2 303.521,44.2 303.521,45.97 294.518,45.97 "/>
+<polygon fill="#383838" points="311.221,32.563 320.225,32.563 320.225,34.333 313.23,34.333 313.23,38.252 320.084,38.252 
+	320.084,40.021 313.23,40.021 313.23,45.97 311.221,45.97 "/>
+<g>
+	<defs>
+		<rect id="SVGID_6_" y="0.469" width="460.563" height="100.535"/>
+	</defs>
+	<clipPath id="SVGID_17_">
+		<use xlink:href="#SVGID_6_"  overflow="visible"/>
+	</clipPath>
+	<path clip-path="url(#SVGID_17_)" fill="#383838" d="M328.587,34.132c-2.874,0-4.684,2.19-4.684,5.145
+		c0,2.935,1.81,5.146,4.684,5.146c2.834,0,4.683-2.211,4.683-5.146C333.27,36.322,331.421,34.132,328.587,34.132 M328.587,32.343
+		c4,0,6.753,2.955,6.753,6.934c0,3.98-2.753,6.935-6.753,6.935s-6.753-2.954-6.753-6.935
+		C321.834,35.298,324.587,32.343,328.587,32.343"/>
+	<path clip-path="url(#SVGID_17_)" fill="#383838" d="M343.159,34.332h-3.377v4.703h3.377c1.447,0,2.493-0.944,2.493-2.351
+		C345.652,35.277,344.606,34.332,343.159,34.332 M342.295,40.805h-2.513v5.164h-2.009V32.563h5.646c2.553,0,4.302,1.647,4.302,4.121
+		c0,2.412-1.628,3.697-3.337,3.919l3.438,5.365h-2.332L342.295,40.805z"/>
+	<path clip-path="url(#SVGID_17_)" fill="#383838" d="M188.751,62.564c0.904,1.005,2.352,1.89,4.221,1.89
+		c2.17,0,2.934-1.105,2.934-2.07c0-1.407-1.527-1.81-3.236-2.251c-2.15-0.563-4.643-1.187-4.643-3.919
+		c0-2.211,1.95-3.819,4.744-3.819c2.07,0,3.698,0.663,4.884,1.869l-1.166,1.488c-1.025-1.087-2.432-1.568-3.879-1.568
+		c-1.488,0-2.512,0.764-2.512,1.889c0,1.206,1.447,1.588,3.115,2.01c2.191,0.583,4.743,1.267,4.743,4.12
+		c0,2.092-1.447,4.04-5.065,4.04c-2.392,0-4.14-0.863-5.286-2.13L188.751,62.564z"/>
+	<path clip-path="url(#SVGID_17_)" fill="#383838" d="M200.288,52.596h2.03v8.101c0,2.29,1.266,3.758,3.618,3.758
+		c2.351,0,3.597-1.468,3.597-3.758v-8.101h2.031v8.14c0,3.337-1.87,5.508-5.628,5.508c-3.759,0-5.648-2.191-5.648-5.487V52.596z"/>
+	<path clip-path="url(#SVGID_17_)" fill="#383838" d="M214.881,62.564c0.904,1.005,2.352,1.89,4.221,1.89
+		c2.17,0,2.934-1.105,2.934-2.07c0-1.407-1.527-1.81-3.236-2.251c-2.15-0.563-4.643-1.187-4.643-3.919
+		c0-2.211,1.95-3.819,4.744-3.819c2.07,0,3.698,0.663,4.884,1.869l-1.166,1.488c-1.025-1.087-2.432-1.568-3.879-1.568
+		c-1.488,0-2.512,0.764-2.512,1.889c0,1.206,1.447,1.588,3.115,2.01c2.191,0.583,4.743,1.267,4.743,4.12
+		c0,2.092-1.447,4.04-5.065,4.04c-2.392,0-4.14-0.863-5.286-2.13L214.881,62.564z"/>
+</g>
+<polygon fill="#383838" points="229.533,54.364 225.372,54.364 225.372,52.596 235.684,52.596 235.684,54.364 231.543,54.364 
+	231.543,66.001 229.533,66.001 "/>
+<path fill="#383838" d="M238.941,61.439h5.405l-2.713-7.096L238.941,61.439z M244.93,63.228h-6.572l-1.086,2.774h-2.211
+	l5.327-13.406h2.513l5.326,13.406h-2.212L244.93,63.228z"/>
+<rect x="249.835" y="52.596" fill="#383838" width="2.011" height="13.406"/>
+<polygon fill="#383838" points="256.85,55.711 256.85,66.002 254.84,66.002 254.84,52.596 256.909,52.596 264.205,62.645 
+	264.205,52.596 266.215,52.596 266.215,66.002 264.267,66.002 "/>
+<path fill="#383838" d="M271.684,61.439h5.406l-2.713-7.096L271.684,61.439z M277.673,63.228h-6.572l-1.086,2.774h-2.211
+	l5.327-13.406h2.512l5.326,13.406h-2.211L277.673,63.228z"/>
+<g>
+	<defs>
+		<rect id="SVGID_5_" y="0.469" width="460.563" height="100.535"/>
+	</defs>
+	<clipPath id="SVGID_18_">
+		<use xlink:href="#SVGID_5_"  overflow="visible"/>
+	</clipPath>
+	<path clip-path="url(#SVGID_18_)" fill="#383838" d="M288.587,64.232c1.407,0,2.251-0.804,2.251-2.109
+		c0-1.106-0.764-2.071-2.251-2.071h-4v4.181H288.587z M288.486,58.284c1.347,0,2.09-0.845,2.09-1.95s-0.743-1.969-2.09-1.969h-3.899
+		v3.919H288.486z M282.577,52.596h6.291c2.392,0,3.778,1.467,3.778,3.417c0,1.688-1.105,2.813-2.331,3.075
+		c1.427,0.221,2.593,1.668,2.593,3.296c0,2.11-1.407,3.618-3.879,3.618h-6.452V52.596z"/>
+</g>
+<polygon fill="#383838" points="295.4,52.596 297.411,52.596 297.411,64.232 303.501,64.232 303.501,66.002 295.4,66.002 "/>
+<polygon fill="#383838" points="305.712,52.596 314.716,52.596 314.716,54.365 307.722,54.365 307.722,58.284 314.576,58.284 
+	314.576,60.052 307.722,60.052 307.722,64.232 314.716,64.232 314.716,66.002 305.712,66.002 "/>
+<g>
+	<defs>
+		<rect id="SVGID_4_" y="0.469" width="460.563" height="100.535"/>
+	</defs>
+	<clipPath id="SVGID_19_">
+		<use xlink:href="#SVGID_4_"  overflow="visible"/>
+	</clipPath>
+	<path clip-path="url(#SVGID_19_)" fill="#383838" d="M327.802,54.364h-3.377v4.703h3.377c1.447,0,2.493-0.944,2.493-2.352
+		S329.249,54.364,327.802,54.364 M326.938,60.836h-2.513v5.166h-2.009V52.596h5.646c2.553,0,4.302,1.648,4.302,4.12
+		c0,2.412-1.628,3.698-3.337,3.919l3.438,5.367h-2.332L326.938,60.836z"/>
+	<path clip-path="url(#SVGID_19_)" fill="#383838" d="M341.027,54.164c-2.874,0-4.683,2.189-4.683,5.145
+		c0,2.935,1.809,5.146,4.683,5.146c2.834,0,4.683-2.211,4.683-5.146C345.71,56.354,343.861,54.164,341.027,54.164 M341.027,52.375
+		c4,0,6.753,2.954,6.753,6.934c0,3.98-2.753,6.935-6.753,6.935s-6.753-2.954-6.753-6.935
+		C334.274,55.329,337.027,52.375,341.027,52.375"/>
+</g>
+<path fill="#383838" d="M351.982,61.439h5.406l-2.713-7.096L351.982,61.439z M357.972,63.228h-6.572l-1.086,2.774h-2.211
+	l5.327-13.406h2.512l5.326,13.406h-2.211L357.972,63.228z"/>
+<g>
+	<defs>
+		<rect id="SVGID_3_" y="0.469" width="460.563" height="100.535"/>
+	</defs>
+	<clipPath id="SVGID_20_">
+		<use xlink:href="#SVGID_3_"  overflow="visible"/>
+	</clipPath>
+	<path clip-path="url(#SVGID_20_)" fill="#383838" d="M367.66,64.232c3.095,0,4.884-2.211,4.884-4.924
+		c0-2.754-1.729-4.943-4.884-4.943h-2.774v9.867H367.66z M362.876,52.596h4.784c4.18,0,6.954,2.854,6.954,6.713
+		c0,3.879-2.774,6.693-6.954,6.693h-4.784V52.596z"/>
+</g>
+<polygon fill="#383838" points="382.232,52.596 391.236,52.596 391.236,54.365 384.242,54.365 384.242,58.284 391.097,58.284 
+	391.097,60.052 384.242,60.052 384.242,66.002 382.232,66.002 "/>
+<g>
+	<defs>
+		<rect id="SVGID_2_" y="0.469" width="460.563" height="100.535"/>
+	</defs>
+	<clipPath id="SVGID_21_">
+		<use xlink:href="#SVGID_2_"  overflow="visible"/>
+	</clipPath>
+	<path clip-path="url(#SVGID_21_)" fill="#383838" d="M398.795,54.364h-3.377v4.703h3.377c1.446,0,2.491-0.944,2.491-2.352
+		S400.241,54.364,398.795,54.364 M397.931,60.836h-2.513v5.166h-2.01V52.596h5.647c2.553,0,4.302,1.648,4.302,4.12
+		c0,2.412-1.628,3.698-3.337,3.919l3.437,5.367h-2.332L397.931,60.836z"/>
+</g>
+<polygon fill="#383838" points="405.83,52.596 414.834,52.596 414.834,54.365 407.84,54.365 407.84,58.284 414.693,58.284 
+	414.693,60.052 407.84,60.052 407.84,64.232 414.834,64.232 414.834,66.002 405.83,66.002 "/>
+<rect x="417.347" y="52.596" fill="#383838" width="2.011" height="13.406"/>
+<g>
+	<defs>
+		<rect id="SVGID_1_" y="0.469" width="460.563" height="100.535"/>
+	</defs>
+	<clipPath id="SVGID_22_">
+		<use xlink:href="#SVGID_1_"  overflow="visible"/>
+	</clipPath>
+	<path clip-path="url(#SVGID_22_)" fill="#383838" d="M428.743,52.375c2.513,0,4.181,1.145,5.307,2.652l-1.628,0.944
+		c-0.765-1.024-2.11-1.808-3.679-1.808c-2.794,0-4.884,2.13-4.884,5.145c0,2.995,2.09,5.165,4.884,5.165
+		c1.487,0,2.754-0.723,3.397-1.326v-2.412h-4.301v-1.769h6.31v4.925c-1.286,1.426-3.135,2.371-5.406,2.371
+		c-3.839,0-6.954-2.773-6.954-6.954S424.904,52.375,428.743,52.375"/>
+</g>
+<polygon fill="#383838" points="446.15,60.012 438.733,60.012 438.733,66.001 436.724,66.001 436.724,52.596 438.733,52.596 
+	438.733,58.223 446.15,58.223 446.15,52.596 448.16,52.596 448.16,66.001 446.15,66.001 "/>
+<polygon fill="#383838" points="454.411,54.364 450.25,54.364 450.25,52.596 460.562,52.596 460.562,54.364 456.422,54.364 
+	456.422,66.001 454.411,66.001 "/>
+<line fill="none" stroke="#383838" stroke-width="1.592" stroke-miterlimit="10" x1="175.063" y1="32.563" x2="175.063" y2="65.975"/>
+</svg>
+<span class="pill">Presentations</span></div>
+    <div class="kicker" data-event-name></div>
+    <h1>Presentations</h1>
+    <p data-event-dates></p>
+  </header>
+
+  <form id="login" class="card" style="max-width:420px">
+    <label for="pw" style="font-weight:700;display:block;margin-bottom:8px">Password</label>
+    <input id="pw" type="password" autocomplete="current-password" autofocus>
+    <button class="btn primary big" type="submit">Open</button>
+    <div id="login-msg" class="msg err hidden"></div>
+  </form>
+
+  <div id="main" class="hidden">
+    <div class="toolbar">
+      <div class="stats">
+        <div class="big" id="stat-count"></div>
+        <div class="sub" id="stat-sub"></div>
+        <div class="meter"><div id="stat-meter"></div></div>
+      </div>
+      <button class="btn" id="refresh">Refresh</button>
+      <button class="btn dark hidden" id="sync" title="Saves every latest file into Day / Room sub-folders of a folder you choose. Run it again to fetch only new or changed files.">Save all to a folder…</button>
+      <button class="btn primary" id="all">Download all (zip)</button>
+    </div>
+    <div id="list"></div>
+  </div>
+</div>
+
+<div id="overlay" class="overlay hidden">
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;gap:10px"><b id="ov-title">Downloading…</b><button class="btn small" id="ov-cancel">Cancel</button></div>
+    <div class="progress"><div id="ov-bar"></div></div>
+    <div class="progress-label"><span id="ov-label"></span><span id="ov-size"></span></div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>window.SRF_CONFIG = {"eventName": "13th International SRF Workshop", "eventDates": "7–8 December 2026 · Cambridge", "contactEmail": "", "apiUrl": "https://script.google.com/macros/s/AKfycbwZG7OkSjjjU2TqpD2ujIIr8DdxFmh9ZTpwi5wTxIkGn3DGeT3hEQg58XZ539ac0i5mgQ/exec", "code": ""};</script>
+<script>
+/* Shared helpers for the upload and downloads pages.
+   Normally the pages call the Apps Script API with fetch() and credentials:"omit", so the request is
+   anonymous and the visitor's Google login(s) can never interfere. google.script.run is only used by the
+   backup copy of the pages that Google itself serves. */
+const CFG = window.SRF_CONFIG;
+const HAS_GAS = !CFG.apiUrl && !!(window.google && google.script && google.script.run);
+
+function gasCall(payload) {
+  return new Promise((resolve, reject) =>
+    google.script.run.withSuccessHandler((s) => resolve(JSON.parse(s))).withFailureHandler(reject).rpc(payload));
+}
+
+async function api(action, body = {}, { retries = 3 } = {}) {
+  let lastErr;
+  for (let attempt = 0; attempt <= retries; attempt++) {
+    try {
+      const payload = JSON.stringify(Object.assign({ action }, body));
+      let j;
+      if (HAS_GAS) {
+        j = await gasCall(payload);
+      } else {
+        const r = await fetch(CFG.apiUrl, { method: "POST", body: payload, redirect: "follow", credentials: "omit", cache: "no-store" });
+        const text = await r.text();
+        try { j = JSON.parse(text); } catch (e) { throw new Error("Unexpected reply from server (" + r.status + ")"); }
+      }
+      if (!j.ok) {
+        const e = new Error(j.error || "Request failed");
+        e.userFacing = !/^Server error/.test(j.error || "");
+        if (e.userFacing) throw e;
+        lastErr = e;
+      } else {
+        return j;
+      }
+    } catch (e) {
+      if (e.userFacing) throw e;
+      lastErr = e;
+    }
+    await sleep(700 * Math.pow(2, attempt));
+  }
+  throw new Error("Could not reach the server (" + (lastErr && lastErr.message) + "). Check your connection and try again.");
+}
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+function esc(s) {
+  return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+function fmtBytes(n) {
+  if (!n && n !== 0) return "";
+  const u = ["B", "KB", "MB", "GB"];
+  let i = 0;
+  while (n >= 1024 && i < u.length - 1) { n /= 1024; i++; }
+  return (i ? n.toFixed(n < 10 ? 1 : 0) : n) + " " + u[i];
+}
+
+function fmtTime(hhmm) {
+  return hhmm ? hhmm.slice(0, 2) + ":" + hhmm.slice(2) : "";
+}
+
+function fmtWhen(iso) {
+  if (!iso) return "";
+  return new Date(iso).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+}
+
+function roomLabel(code, rooms) {
+  const r = rooms && rooms[code];
+  return r ? `${code} - ${r.name}` : code || "";
+}
+
+function dayLabel(d, days) {
+  return (days && days[String(d)]) || "Day " + d;
+}
+
+function sessionStart(talks) {
+  const t = talks.map((x) => x.time).filter(Boolean).sort();
+  return t.length ? t[0] : "";
+}
+
+function presenterLine(t) {
+  const a = t.authors || "";
+  return a.length > 90 ? a.slice(0, 88) + "…" : a;
+}
+
+function setHeader() {
+  document.querySelectorAll("[data-event-name]").forEach((el) => (el.textContent = CFG.eventName));
+  document.querySelectorAll("[data-event-dates]").forEach((el) => (el.textContent = CFG.eventDates));
+}
+
+/** Windows-safe file/folder name. */
+function safeName(s) {
+  return String(s).replace(/[\\/:*?"<>|]+/g, "-").replace(/\s+/g, " ").trim().replace(/[ .]+$/, "").slice(0, 80);
+}
+</script>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let PW = "", DATA = null, busy = false, cancelled = false;
+setHeader();
+try { PW = sessionStorage.getItem("srf_pw") || ""; } catch (e) {}
+if (window.showDirectoryPicker) $("sync").classList.remove("hidden");
+
+$("login").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  PW = $("pw").value.trim();
+  $("login-msg").classList.add("hidden");
+  await refresh(true);
+});
+
+async function refresh(fromLogin) {
+  try {
+    DATA = await api("list", { password: PW });
+    try { sessionStorage.setItem("srf_pw", PW); } catch (e) {}
+    $("login").classList.add("hidden");
+    $("main").classList.remove("hidden");
+    render();
+  } catch (e) {
+    if (fromLogin || !DATA) {
+      $("login").classList.remove("hidden");
+      $("main").classList.add("hidden");
+      if (fromLogin) { $("login-msg").textContent = e.message; $("login-msg").classList.remove("hidden"); }
+    }
+  }
+}
+
+function isNew(iso) { return iso && Date.now() - new Date(iso).getTime() < 3 * 3600 * 1000; }
+
+function rowHtml(t, f, history) {
+  return `<div class="row">
+      <div class="time">${fmtTime(t.time)}</div>
+      <div>
+        <div class="who">${esc(presenterLine(t))}</div>
+        <div class="title">${esc(t.title)}</div>
+        ${f ? `<div class="file">${esc(f.name)} · ${fmtBytes(f.size)} · uploaded ${esc(fmtWhen(f.uploadedAt))}</div>` : ""}
+      </div>
+      <div class="actions">
+        ${f ? (isNew(f.uploadedAt) ? `<span class="badge new">New</span>` : "") + `<span class="badge ok">v${f.version}</span>
+              <button class="btn small" data-dl="${esc(f.id)}">Download</button>`
+            : `<span class="badge missing">Missing</span>`}
+      </div>
+      ${history.length ? `<details class="history"><summary>Older versions (${history.length})</summary>
+        ${history.map((h) => `<div><a data-dl="${esc(h.id)}">${esc(h.name)}</a> · ${fmtBytes(h.size)} · ${esc(fmtWhen(h.uploadedAt))}</div>`).join("")}
+      </details>` : ""}
+    </div>`;
+}
+
+function render() {
+  const total = DATA.talks.length, got = DATA.talks.filter((t) => t.file).length;
+  const nx = (DATA.extras || []).length;
+  $("stat-count").textContent = `${got} of ${total} presentations received` + (nx ? ` · ${nx} additional file${nx > 1 ? "s" : ""}` : "");
+  $("stat-sub").textContent = `Updated ${new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })} · refreshes every minute · “New” = changed in the last 3 hours`;
+  $("stat-meter").style.width = (100 * got / Math.max(1, total)) + "%";
+
+  let html = "", day = null;
+  for (const s of DATA.sessions) {
+    const talks = DATA.talks.filter((t) => t.session === s.id);
+    if (!talks.length) continue;
+    const have = talks.filter((t) => t.file).length;
+    if (s.day !== day) { day = s.day; html += `<h2 class="day">${esc(dayLabel(day, DATA.days))}</h2>`; }
+    html += `<section class="card session">
+      <div class="session-head">
+        <div class="name"><b>${esc(s.name)}</b>
+          <span>${fmtTime(sessionStart(talks))} · ${esc(roomLabel(s.room, DATA.rooms))}${s.chair ? " · Chair: " + esc(s.chair) : ""}</span></div>
+        <span class="count">${have}/${talks.length}</span>
+        <button class="btn small primary" data-zip-session="${esc(s.id)}" ${have ? "" : "disabled"}>Download session (zip)</button>
+      </div>`;
+    for (const t of talks) html += rowHtml(t, t.file, t.history);
+    html += `</section>`;
+  }
+  const test = DATA.talks.filter((t) => t.session === "STEST");
+  if (test.length) html += `<h2 class="day">Test</h2><section class="card session">${test.map((t) => rowHtml(t, t.file, t.history)).join("")}</section>`;
+  if (DATA.orphans && DATA.orphans.length) {
+    html += `<h2 class="day">Not in current agenda</h2><p class="fine" style="margin-top:-4px">Uploads whose talk was renamed or removed from the agenda. Nothing is ever lost.</p>
+      <section class="card session">${DATA.orphans.map((o) => rowHtml({ time: "", authors: o.file.origName || "", title: o.file.name }, o.file, o.history)).join("")}</section>`;
+  }
+  const ex = DATA.extras || [];
+  html += `<h2 class="day">Additional files</h2>
+    <p class="fine" style="margin-top:-4px">Uploaded via “Not listed / additional file” (e.g. videos, or presentations missing from the agenda),
+    named after the uploader’s description. No versioning – each upload is a separate file.</p>`;
+  html += ex.length
+    ? `<section class="card session">${ex.map((x) => `<div class="row extra-row">
+        <div class="time"></div>
+        <div><div class="who">${esc(x.label || x.name)}</div>
+          <div class="file">${esc(x.name)} · ${fmtBytes(x.size)} · uploaded ${esc(fmtWhen(x.uploadedAt))}${x.origName ? " · original name: " + esc(x.origName) : ""}</div></div>
+        <div class="actions">${isNew(x.uploadedAt) ? `<span class="badge new">New</span>` : ""}
+          <button class="btn small" data-dl="${esc(x.id)}">Download</button>
+          <button class="btn small danger" data-del-extra="${esc(x.id)}">Delete</button></div>
+      </div>`).join("")}</section>`
+    : `<section class="card"><span class="fine" style="margin:0">None yet.</span></section>`;
+  $("list").innerHTML = html;
+}
+
+/* ---------------- downloads ---------------- */
+function extraFiles() {
+  return (DATA.extras || []).map((x) => Object.assign({ talk: null, extra: true }, x));
+}
+
+/** Latest version of every talk (optionally filtered); with no filter, additional files are included too. */
+function latestFiles(filter) {
+  const talks = DATA.talks.filter((t) => t.file && t.session !== "STEST" && (!filter || filter(t))).map((t) => Object.assign({ talk: t }, t.file));
+  return filter ? talks : talks.concat(extraFiles());
+}
+
+/** Folder path used by Download all / Save to folder:  Day N / Room   or   Additional files */
+function folderParts(f) {
+  if (f.extra || !f.talk) return ["Additional files"];
+  return [dayFolder(f.talk), roomFolder(f.talk)];
+}
+
+function allFiles() {
+  const out = [];
+  for (const t of DATA.talks) {
+    if (t.file) out.push(Object.assign({ talk: t }, t.file));
+    for (const h of t.history) out.push(Object.assign({ talk: t }, h));
+  }
+  for (const o of DATA.orphans || []) {
+    out.push(Object.assign({ talk: null }, o.file));
+    for (const h of o.history) out.push(Object.assign({ talk: null }, h));
+  }
+  return out.concat(extraFiles());
+}
+
+/** Fetches a file in parallel pieces. With `sink` (a file-system writable) pieces go straight to disk. */
+async function fetchFile(f, onBytes, sink) {
+  const chunk = DATA.chunkSize;
+  const n = Math.max(1, Math.ceil((f.size || 1) / chunk));
+  const parts = new Array(n);
+  let next = 0, done = 0;
+  async function worker() {
+    while (next < n) {
+      if (cancelled) throw new Error("cancelled");
+      const i = next++;
+      const r = await api("download", { password: PW, fileId: f.id, offset: i * chunk }, { retries: 5 });
+      const bin = atob(r.data), arr = new Uint8Array(bin.length);
+      for (let k = 0; k < bin.length; k++) arr[k] = bin.charCodeAt(k);
+      if (sink) await sink.write({ type: "write", position: i * chunk, data: arr });
+      else parts[i] = arr;
+      done += arr.length;
+      onBytes(done);
+    }
+  }
+  await Promise.all(Array.from({ length: Math.min(8, n) }, worker));
+  if (sink) {
+    if (f.size && done !== f.size) throw new Error(`Download of ${f.name} was incomplete – please retry.`);
+    return null;
+  }
+  const blob = new Blob(parts);
+  if (f.size && blob.size !== f.size) throw new Error(`Download of ${f.name} was incomplete – please retry.`);
+  return blob;
+}
+
+function saveBlob(blob, name) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 120000);
+}
+
+function overlay(title) {
+  cancelled = false;
+  $("ov-cancel").textContent = "Cancel";
+  $("ov-title").textContent = title;
+  $("ov-bar").style.width = "0";
+  $("ov-label").textContent = "";
+  $("ov-size").textContent = "";
+  $("overlay").classList.remove("hidden");
+}
+
+/** Downloads files (up to 3 at a time); `each(f, blob)` handles each file as it arrives. */
+async function run(title, files, each, finish) {
+  if (busy) return;
+  busy = true;
+  overlay(title);
+  const totalBytes = files.reduce((a, f) => a + (f.size || 0), 0) || 1;
+  const progress = new Map();
+  let finished = 0, next = 0;
+  const show = () => {
+    const bytes = [...progress.values()].reduce((a, b) => a + b, 0);
+    $("ov-bar").style.width = (100 * bytes / totalBytes).toFixed(1) + "%";
+    $("ov-size").textContent = `${fmtBytes(bytes)} / ${fmtBytes(totalBytes)}`;
+    $("ov-label").textContent = files.length > 1 ? `${finished} of ${files.length} files done` : files[0].name;
+  };
+  try {
+    show();
+    await Promise.all(Array.from({ length: Math.min(3, files.length) }, async () => {
+      while (next < files.length) {
+        if (cancelled) throw new Error("cancelled");
+        const f = files[next++];
+        const skip = each.skip ? await each.skip(f) : false;
+        if (!skip) {
+          if (each.open) {                       // stream to disk
+            const w = await each.open(f);
+            try {
+              await fetchFile(f, (b) => { progress.set(f.id, b); show(); }, w);
+              await w.close();
+            } catch (e) { try { await w.abort(); } catch (_) {} throw e; }
+            if (each.after) await each.after(f);
+          } else {
+            const blob = await fetchFile(f, (b) => { progress.set(f.id, b); show(); });
+            await each(f, blob);
+          }
+        }
+        progress.set(f.id, f.size || 0);
+        finished++;
+        show();
+      }
+    }));
+    $("ov-label").textContent = "Finishing…";
+    const msg = finish ? await finish() : "";
+    if (msg) { $("ov-title").textContent = "Done"; $("ov-label").textContent = msg; $("ov-cancel").textContent = "Close"; }
+    else $("overlay").classList.add("hidden");
+  } catch (e) {
+    if (e.message === "cancelled" || e.name === "AbortError") { $("overlay").classList.add("hidden"); }
+    else { $("ov-title").textContent = "Download failed"; $("ov-label").textContent = e.message; $("ov-cancel").textContent = "Close"; }
+  } finally {
+    busy = false;
+  }
+}
+
+function dayFolder(t) { return safeName(`Day ${t.day}`); }
+function roomFolder(t) { return safeName(roomLabel(t.room, DATA.rooms)); }
+function zipName(parts) { return "SRF2026_" + parts.filter(Boolean).join("_").replace(/[^A-Za-z0-9_.-]+/g, "-") + ".zip"; }
+
+function zipRun(title, files, name, pathOf) {
+  const bytes = files.reduce((a, f) => a + (f.size || 0), 0);
+  if (bytes > 1.5 * 1024 ** 3 && !confirm(`That is ${fmtBytes(bytes)} – very large zips can fail in the browser.${window.showDirectoryPicker ? " 'Save all to a folder' is safer." : ""} Continue anyway?`)) return;
+  const zip = new JSZip();
+  run(title, files, (f, blob) => { zip.file(pathOf(f), blob, { binary: true }); }, async () => {
+    const out = await zip.generateAsync({ type: "blob", compression: "STORE" }, (m) => {
+      $("ov-label").textContent = `Zipping… ${m.percent.toFixed(0)}%`;
+    });
+    saveBlob(out, name);
+    return "";
+  });
+}
+
+/* Save into a real folder (Chrome / Edge): Day N / Room / file, plus Additional files.
+   Files are written straight to disk (no memory limit). Re-running only fetches changes. */
+async function syncToFolder() {
+  let root;
+  try { root = await window.showDirectoryPicker({ id: "srf-slides", mode: "readwrite" }); }
+  catch (e) { return; }
+  const files = latestFiles();
+  let fetched = 0, kept = 0, removed = 0;
+  const dirOf = async (f) => {
+    let d = root;
+    for (const part of folderParts(f)) d = await d.getDirectoryHandle(part, { create: true });
+    return d;
+  };
+  const handler = async () => {};
+  handler.skip = async (f) => {
+    try {
+      const existing = await (await (await dirOf(f)).getFileHandle(f.name)).getFile();
+      if (existing.size === f.size) { kept++; return true; }
+    } catch (e) {}
+    return false;
+  };
+  handler.open = async (f) => (await (await dirOf(f)).getFileHandle(f.name, { create: true })).createWritable();
+  handler.after = async (f) => {
+    fetched++;
+    if (f.extra) return;
+    const dir = await dirOf(f);              // remove superseded versions of the same talk
+    const base = f.name.replace(/_v\d+\.[^.]+$/, "_v");
+    for await (const [name, h] of dir.entries()) {
+      if (h.kind === "file" && name !== f.name && name.startsWith(base) && /_v\d+\.[^.]+$/.test(name)) {
+        await dir.removeEntry(name); removed++;
+      }
+    }
+  };
+  await run("Saving to folder", files, handler, async () =>
+    `${fetched} downloaded, ${kept} already up to date${removed ? `, ${removed} old version(s) removed` : ""}.`);
+}
+
+async function deleteExtraFile(id) {
+  const x = (DATA.extras || []).find((e) => e.id === id);
+  if (!x || busy) return;
+  if (!confirm(`Delete “${x.name}”?\n\nIt will be moved to the Google Drive bin (recoverable for 30 days by the account owner).`)) return;
+  try {
+    await api("deleteExtra", { password: PW, fileId: id }, { retries: 1 });
+  } catch (e) { alert(e.message); }
+  await refresh();
+}
+
+document.addEventListener("click", (e) => {
+  const dl = e.target.closest("[data-dl]");
+  if (dl) {
+    const f = allFiles().find((x) => x.id === dl.dataset.dl);
+    if (!f) return;
+    const handler = (ff, b) => saveBlob(b, ff.name);
+    if (f.size > 400 * 1024 * 1024 && window.showSaveFilePicker) {   // very large: write straight to disk
+      handler.open = async (ff) => (await window.showSaveFilePicker({ suggestedName: ff.name })).createWritable();
+    }
+    run("Downloading " + f.name, [f], handler);
+    return;
+  }
+  const del = e.target.closest("[data-del-extra]");
+  if (del) { deleteExtraFile(del.dataset.delExtra); return; }
+  const zs = e.target.closest("[data-zip-session]");
+  if (zs) {
+    const s = DATA.sessions.find((x) => x.id === zs.dataset.zipSession);
+    const files = latestFiles((t) => t.session === s.id);
+    const start = sessionStart(DATA.talks.filter((t) => t.session === s.id));
+    zipRun(`Session: ${s.name}`, files, zipName([`D${s.day}`, s.room, start, s.name.slice(0, 40)]), (f) => f.name);
+  }
+});
+
+$("all").addEventListener("click", () => {
+  const files = latestFiles();
+  if (!files.length) return;
+  const stamp = new Date().toISOString().slice(0, 16).replace(/[-:]/g, "").replace("T", "_");
+  zipRun("All presentations", files, zipName(["all", stamp]), (f) => `${folderParts(f).join("/")}/${f.name}`);
+});
+$("sync").addEventListener("click", () => { if (!busy) syncToFolder(); });
+$("refresh").addEventListener("click", () => refresh());
+$("ov-cancel").addEventListener("click", () => { cancelled = true; if (!busy) $("overlay").classList.add("hidden"); });
+setInterval(() => { if (PW && !busy && !document.hidden && DATA) refresh(); }, 60000);
+if (PW) refresh();
+</script>
+</body>
+</html>
