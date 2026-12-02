@@ -375,12 +375,17 @@ details.history a { cursor: pointer; }
     <p data-event-dates></p>
   </header>
 
-  <form id="login" class="card" style="max-width:420px">
+  <!-- hidden until the script knows whether this tab is already signed in (avoids a password box flashing up) -->
+  <form id="login" class="card hidden" style="max-width:420px">
     <label for="pw" style="font-weight:700;display:block;margin-bottom:8px">Password</label>
-    <input id="pw" type="password" autocomplete="current-password" autofocus>
-    <button class="btn primary big" type="submit">Open</button>
+    <input id="pw" type="password" autocomplete="current-password">
+    <button id="login-btn" class="btn primary big" type="submit">Open</button>
     <div id="login-msg" class="msg err hidden"></div>
   </form>
+
+  <div id="signing" class="card hidden" style="max-width:420px">
+    <span class="fine" style="margin:0">Signing in…</span>
+  </div>
 
   <div id="main" class="hidden">
     <div class="toolbar">
@@ -510,11 +515,24 @@ setHeader();
 try { PW = sessionStorage.getItem("srf_pw") || ""; } catch (e) {}
 if (window.showDirectoryPicker) $("sync").classList.remove("hidden");
 
+function showLogin(message) {
+  $("signing").classList.add("hidden");
+  $("main").classList.add("hidden");
+  $("login").classList.remove("hidden");
+  $("login-msg").classList.toggle("hidden", !message);
+  if (message) $("login-msg").textContent = message;
+  $("pw").focus();
+}
+
 $("login").addEventListener("submit", async (e) => {
   e.preventDefault();
+  if ($("login-btn").disabled) return;
   PW = $("pw").value.trim();
   $("login-msg").classList.add("hidden");
-  await refresh(true);
+  $("login-btn").disabled = true;
+  $("login-btn").textContent = "Checking…";
+  try { await refresh(true); }
+  finally { $("login-btn").disabled = false; $("login-btn").textContent = "Open"; }
 });
 
 async function refresh(fromLogin) {
@@ -522,13 +540,16 @@ async function refresh(fromLogin) {
     DATA = await api("list", { password: PW });
     try { sessionStorage.setItem("srf_pw", PW); } catch (e) {}
     $("login").classList.add("hidden");
+    $("signing").classList.add("hidden");
     $("main").classList.remove("hidden");
     render();
   } catch (e) {
-    if (fromLogin || !DATA) {
-      $("login").classList.remove("hidden");
-      $("main").classList.add("hidden");
-      if (fromLogin) { $("login-msg").textContent = e.message; $("login-msg").classList.remove("hidden"); }
+    if (fromLogin) {
+      showLogin(e.message);
+    } else if (!DATA) {
+      // the saved password no longer works (e.g. it was changed) or the server could not be reached
+      if (/password/i.test(e.message)) { try { sessionStorage.removeItem("srf_pw"); } catch (_) {} PW = ""; }
+      showLogin(/password/i.test(e.message) ? "Please enter the password." : e.message);
     }
   }
 }
@@ -825,7 +846,9 @@ $("sync").addEventListener("click", () => { if (!busy) syncToFolder(); });
 $("refresh").addEventListener("click", () => refresh());
 $("ov-cancel").addEventListener("click", () => { cancelled = true; if (!busy) $("overlay").classList.add("hidden"); });
 setInterval(() => { if (PW && !busy && !document.hidden && DATA) refresh(); }, 60000);
-if (PW) refresh();
+// already signed in in this tab: show "Signing in…" (not the password box) while the list loads
+if (PW) { $("signing").classList.remove("hidden"); refresh(); }
+else showLogin("");
 </script>
 </body>
 </html>
