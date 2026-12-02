@@ -717,7 +717,9 @@ async function upload() {
         ${res.replaced ? `This replaces your previous upload. ` : ""}Saved as version ${res.version}: <span style="word-break:break-all">${esc(res.name)}</span>`);
     }
     file = null;
-    $("drop-text").innerHTML = `<strong>Drag another file here</strong> or click to choose (to replace this one)`;
+    $("drop-text").innerHTML = res.extra
+      ? `<strong>Drag another file here</strong> or click to choose (each additional file is kept separately)`
+      : `<strong>Drag another file here</strong> or click to choose (it will replace this version)`;
     $("file").value = "";
     await load();
   } catch (e) {
