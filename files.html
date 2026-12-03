@@ -147,6 +147,8 @@ h2.day { font-size: 17px; margin: 30px 0 12px; padding: 8px 12px; background: va
 .badge.missing { background: var(--warn-soft); color: var(--warn); }
 .badge.new { background: var(--new-soft); color: var(--new); }
 .badge.restored { background: #e6eefb; color: #2456a6; }
+.badge.video { background: #e8710a; color: #fff; }
+.row.video-row { background: #fff1e0; box-shadow: inset 4px 0 0 #e8710a; }
 .brand-right { display: flex; align-items: center; gap: 10px; }
 .hist-row { padding: 2px 0; }
 .hist-tag { font-size: 11px; color: var(--warn); background: var(--warn-soft); border-radius: 99px; padding: 0 6px; }
@@ -567,10 +569,14 @@ async function refresh(fromLogin) {
   }
 }
 
+const VIDEO_EXT = /\.(mp4|m4v|mov|avi|wmv|mkv|webm|mpg|mpeg|mts|m2ts|3gp|flv|ogv)$/i;
+function isVideo(f) { return !!f && (VIDEO_EXT.test(f.name || "") || /^video\//i.test(f.mimeType || "")); }
+const VIDEO_BADGE = `<span class="badge video">Video</span>`;
+
 function isNew(iso) { return iso && Date.now() - new Date(iso).getTime() < 3 * 3600 * 1000; }
 
 function rowHtml(t, f, history) {
-  return `<div class="row">
+  return `<div class="row${isVideo(f) ? " video-row" : ""}">
       <div class="time">${fmtTime(t.time)}</div>
       <div>
         <div class="who">${esc(presenterLine(t))}</div>
@@ -580,6 +586,7 @@ function rowHtml(t, f, history) {
       <div class="actions">
         ${f ? (isNew(f.uploadedAt) ? `<span class="badge new">New</span>` : "")
               + (f.restoredAt ? `<span class="badge restored" title="Restored ${esc(fmtWhen(f.restoredAt))}">Restored</span>` : "")
+              + (isVideo(f) ? VIDEO_BADGE : "")
               + `<span class="badge ok">v${f.version}</span>
               <button class="btn small" data-dl="${esc(f.id)}">Download</button>`
             : `<span class="badge missing">Missing</span>`}
@@ -638,11 +645,11 @@ function render() {
     <p class="fine" style="margin-top:-4px">Uploaded via “Not listed / additional file” (e.g. videos, or presentations missing from the agenda),
     named after the uploader’s description. No versioning – each upload is a separate file.</p>`;
   html += ex.length
-    ? `<section class="card session">${ex.map((x) => `<div class="row extra-row">
+    ? `<section class="card session">${ex.map((x) => `<div class="row extra-row${isVideo(x) ? " video-row" : ""}">
         <div class="time"></div>
         <div><div class="who">${esc(x.label || x.name)}</div>
           <div class="file">${esc(x.name)} · ${fmtBytes(x.size)} · uploaded ${esc(fmtWhen(x.uploadedAt))}${x.origName ? " · original name: " + esc(x.origName) : ""}</div></div>
-        <div class="actions">${isNew(x.uploadedAt) ? `<span class="badge new">New</span>` : ""}
+        <div class="actions">${isNew(x.uploadedAt) ? `<span class="badge new">New</span>` : ""}${isVideo(x) ? VIDEO_BADGE : ""}
           <button class="btn small" data-dl="${esc(x.id)}">Download</button>
           <button class="btn small danger" data-del-extra="${esc(x.id)}">Delete</button></div>
       </div>`).join("")}</section>`
